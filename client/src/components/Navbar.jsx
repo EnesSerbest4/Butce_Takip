@@ -14,7 +14,17 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-brand">
-        <Link to="/dashboard">Kişisel Bütçe ve Harcama Takibi</Link>
+        <Link 
+          to="/dashboard" 
+          style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: 'inherit' }}
+        >
+          <img 
+            src="/Butce_Takip.webp" 
+            alt="Logo" 
+            style={{ width: '32px', height: '32px', objectFit: 'contain', borderRadius: '6px' }} 
+          />
+          <span>Kişisel Bütçe ve Harcama Takibi</span>
+        </Link>
       </div>
 
       <div className="navbar-links">
