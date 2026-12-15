@@ -1,56 +1,52 @@
-# Kişisel Bütçe ve Harcama Takibi API
+# Kişisel Bütçe ve Harcama Takibi
 
-Node.js, Express, Sequelize ORM ve MySQL kullanılarak geliştirilmiş; JWT kimlik doğrulama destekli kişisel finans ve bütçe yönetim REST API uygulaması.
+Kullanıcıların gelir-gider işlemlerini, banka/nakit hesaplarını ve harcama kategorilerini tek bir merkezden yönetebilmelerini sağlayan tam yığın (Full-Stack) web uygulaması.
 
-## Kullanılan Teknolojiler
-- **Backend:** Node.js, Express.js
-- **Veritabanı & ORM:** MySQL, Sequelize
-- **Güvenlik & Kimlik Doğrulama:** JSON Web Token (JWT), Bcrypt.js, Dotenv, CORS
+## Özellikler
 
-## Proje Klasör Yapısı
-- `config/` — Veritabanı bağlantı ayarları
-- `controllers/` — İş mantığı (Auth, Account, Category, Transaction, Dashboard)
-- `middlewares/` — JWT doğrulama ve merkezi hata yönetimi katmanları
-- `models/` — Sequelize veritabanı modelleri ve ilişkileri
-- `routes/` — API yönlendirmeleri
-- `seeders/` — Başlangıç kategori verileri
-- `.env` — Ortam değişkenleri
-- `server.js` — Uygulama giriş noktası
+* **Kimlik Doğrulama & Güvenlik:** JWT (JSON Web Token) tabanlı kayıt/giriş sistemi, `bcryptjs` ile parola şifreleme ve kullanıcı bazlı veri izolasyonu.
+* **Çoklu Hesap Yönetimi:** Nakit, Banka Hesabı, Kredi Kartı ve Dijital Cüzdan tanımlama; anlık bakiye güncelleme ve hesap silme.
+* **Gelir & Gider İşlemleri:** Hesap ve kategori seçerek gelir/gider kaydı oluşturma, işlem silindiğinde ilgili hesap bakiyesinin otomatik geri alınması (atomik veritabanı işlemleri).
+* **Kategori Yönetimi & Filtreleme:** Varsayılan hazır kategorilerle başlangıç, özel kategori ekleme/silme ve işlem geçmişinde tür ile kategoriye göre anlık filtreleme.
+* **Finansal Özet Paneli (Dashboard):** Toplam bakiye, toplam gelir, toplam gider ve net durum metriklerinin gerçek zamanlı hesaplanması.
+* **Otomatik Test & CI/CD:** `Jest` ve `Supertest` ile yazılmış entegrasyon testleri ve GitHub Actions üzerinde izole MySQL servisiyle otomatik test/build doğrulaması.
 
-## Kurulum ve Çalıştırma
-1. Gerekli paketleri yükleyin:
-   `npm install`
+---
 
-2. Proje ana dizininde `.env` dosyasını oluşturun ve kendi ayarlarınızı girin:
-   - `PORT=5000`
-   - `DB_NAME=butce_takip_db`
-   - `DB_USER=root`
-   - `DB_PASS=`
-   - `DB_HOST=localhost`
-   - `JWT_SECRET=butce_takip_gizli_anahtar_2026`
+## Teknoloji Yığını
 
-3. MySQL sunucusunu başlatın ve uygulamayı geliştirme modunda ayağa kaldırın:
-   `npm run dev`
+| Katman | Teknolojiler |
+| :--- | :--- |
+| **Frontend** | React, Vite, React Router DOM, Axios, CSS3 |
+| **Backend** | Node.js, Express.js, JWT, bcryptjs, dotenv |
+| **Veritabanı & ORM** | MySQL 8.0, Sequelize ORM |
+| **Test & Otomasyon** | Jest, Supertest, GitHub Actions CI |
 
-## API Endpoint Listesi
+---
 
-### Kimlik Doğrulama (Auth)
-- `POST /api/auth/register` — Yeni kullanıcı kaydı oluşturur.
-- `POST /api/auth/login` — Kullanıcı girişi yapar ve JWT token döndürür.
+## Proje Dizin Yapısı
 
-### Hesap Yönetimi (Accounts) - Bearer Token Gerekli
-- `POST /api/accounts` — Yeni banka veya nakit hesabı ekler.
-- `GET /api/accounts` — Giriş yapan kullanıcının tüm hesaplarını listeler.
-- `DELETE /api/accounts/:id` — Belirtilen hesabı siler.
-
-### Kategori Yönetimi (Categories) - Bearer Token Gerekli
-- `GET /api/categories` — Mevcut gelir ve gider kategorilerini listeler.
-- `POST /api/categories` — Yeni özel kategori ekler.
-
-### Gelir ve Gider İşlemleri (Transactions) - Bearer Token Gerekli
-- `POST /api/transactions` — Yeni işlem ekler ve ilgili hesabın bakiyesini ACID transaction ile otomatik günceller.
-- `GET /api/transactions` — İşlemleri listeler (`?accountId=`, `?categoryId=`, `?tur=`, `?baslangicTarihi=`, `?bitisTarihi=` parametreleriyle filtrelenebilir).
-- `DELETE /api/transactions/:id` — İşlemi siler ve hesap bakiyesini eski haline döndürür.
-
-### Bütçe Özeti (Dashboard) - Bearer Token Gerekli
-- `GET /api/dashboard/summary` — Toplam bakiye, toplam gelir, toplam gider, net durum ve kategori bazlı gider dağılımını getirir.
+```text
+Butce_Takip/
+├── .github/workflows/
+│   └── ci.yml                 # GitHub Actions CI (MySQL + API Test + Vite Build)
+├── client/                    # React + Vite Frontend uygulaması
+│   ├── src/
+│   │   ├── components/        # Navbar, ProtectedRoute vb. bileşenler
+│   │   ├── context/           # AuthContext (Oturum yönetimi)
+│   │   ├── pages/             # Dashboard, Accounts, Categories, Login, Register
+│   │   └── services/          # Axios API istemcisi
+│   └── package.json
+├── config/
+│   └── database.js            # Sequelize MySQL bağlantı ayarları
+├── controllers/               # İş mantığı ve endpoint denetleyicileri
+├── middlewares/               # JWT doğrulama ve merkezi hata yönetimi
+├── models/                    # User, Account, Category, Transaction modelleri
+├── routes/                    # RESTful API rota tanımlamaları
+├── seeders/
+│   └── initialData.js         # Başlangıç kategori verileri
+├── tests/
+│   └── api.test.js            # Jest & Supertest API test senaryoları
+├── app.js                     # Express uygulama yapılandırması
+├── server.js                  # Veritabanı senkronizasyonu ve sunucu başlatıcı
+└── package.json
