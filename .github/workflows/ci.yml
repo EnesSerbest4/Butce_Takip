@@ -1,0 +1,52 @@
+name: Kisisel Butce ve Harcama Takibi CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: butce_takip_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -prootpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: 1. Depo kodlarini cek
+        uses: actions/checkout@v4
+
+      - name: 2. Node.js 20 kurulumu
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Backend bagimliliklarini yukle
+        run: npm install
+
+      - name: 4. Backend API testlerini calistir (Jest & Supertest)
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASS: rootpassword
+          DB_NAME: butce_takip_db
+          JWT_SECRET: github_actions_ci_gizli_anahtar_2026
+        run: npm test
+
+      - name: 5. Frontend bagimliliklarini yukle ve derle (Vite Build)
+        working-directory: ./client
+        run: |
+          npm install
+          npm run build
