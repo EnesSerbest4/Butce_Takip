@@ -29,7 +29,7 @@ const Login = () => {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h2>Bütçe Takip</h2>
+        <h2>Kişisel Bütçe ve Harcama Takibi</h2>
         <p className="auth-subtitle">Devam etmek için hesabına giriş yap</p>
 
         {error && <div className="alert-error">{error}</div>}
